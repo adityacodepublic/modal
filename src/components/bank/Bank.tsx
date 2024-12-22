@@ -4,8 +4,6 @@ import { useLiveAPIContext } from "../../contexts/LiveAPIContext";
 import { ToolCall } from "../../multimodal-live-types";
 import vegaEmbed from "vega-embed";
 import { declaration, functionsmap } from "../../lib/fns/declerations";
-import Header from "../header/header";
-import NavButtons from "../buttons/buttons";
 
 function BankDetailsComponent() {
   const [tool, setTool] = useState<string | null>(null);
