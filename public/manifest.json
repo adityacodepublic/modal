@@ -1,40 +1,19 @@
 {
-  "short_name": "Modal",
   "name": "Financial Assistant",
+  "short_name": "Modal",
+  "description": "A voice based bank assistant. interact with video, voice, text, and screen page. talk do transactions, check balance and many more just by talking.",
+  "start_url": "/",
+  "theme_color": "#000000",
+  "background_color": "#4a4a4a",
+  "display": "standalone",
   "icons": [
     {
-      "src": "favicon.ico",
-      "type": "image/png",
+      "src": "./favicon.ico",
       "sizes": "192x192"
     },
     {
-      "src": "favicon.ico",
-      "type": "image/png",
+      "src": "./favicon.ico",
       "sizes": "512x512"
     }
-  ],
-  "start_url": "./",
-  "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
-}
-{
-  "short_name": "Modal",
-  "name": "Financial Assistant",
-  "icons": [
-    {
-      "src": "favicon.ico",
-      "type": "image/png",
-      "sizes": "192x192"
-    },
-    {
-      "src": "favicon.ico",
-      "type": "image/png",
-      "sizes": "512x512"
-    }
-  ],
-  "start_url": "./",
-  "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  ]
 }
