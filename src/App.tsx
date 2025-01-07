@@ -26,8 +26,8 @@ function App() {
       <LiveAPIProvider url={uri} apiKey={API_KEY}>
         <div className="streaming-console">
           {/* <SidePanel /> */}
-          <BankDetails />
           <main>
+            <BankDetails />
             <div className="main-app-area">
               {/* APP goes here */}
               <video
