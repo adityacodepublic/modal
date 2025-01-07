@@ -1,19 +1,15 @@
+import cn from "classnames";
 import { useRef, useState } from "react";
 import "./App.scss";
 import { LiveAPIProvider } from "./contexts/LiveAPIContext";
-import SidePanel from "./components/side-panel/SidePanel";
 import ControlTray from "./components/control-tray/ControlTray";
-import cn from "classnames";
 import { BankDetails } from "./components/bank/Bank";
 import { addTransaction, p2ptransfer } from "./lib/fns/functions";
-import NavButtons from "./components/buttons/buttons";
-import Header from "./components/header/header";
 
 const API_KEY = process.env.REACT_APP_GEMINI_API_KEY as string;
 if (typeof API_KEY !== "string") {
   throw new Error("set REACT_APP_GEMINI_APIK_KEY in .env");
 }
-
 
 const host = "generativelanguage.googleapis.com";
 const uri = `wss://${host}/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent`;
@@ -30,6 +26,7 @@ function App() {
       <LiveAPIProvider url={uri} apiKey={API_KEY}>
         <div className="streaming-console">
           {/* <SidePanel /> */}
+          <BankDetails />
           <main>
             <div className="main-app-area">
               {/* APP goes here */}
@@ -42,7 +39,6 @@ function App() {
                 playsInline
               />
             </div>
-            <BankDetails />
 
             <ControlTray
               videoRef={videoRef}
