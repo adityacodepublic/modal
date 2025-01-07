@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState, memo } from "react";
 import { useLiveAPIContext } from "../../contexts/LiveAPIContext";
 import { ToolCall } from "../../multimodal-live-types";
@@ -54,11 +53,11 @@ function BankDetailsComponent() {
           setIsLoading(true);
           response = await functionsmap[fc.name](fc.args);
           console.log(response);
-          setData(response);
         } catch (error) {
           console.error(error);
         } finally {
           setIsLoading(false);
+          setData(response);
         }
       }
 
@@ -68,7 +67,7 @@ function BankDetailsComponent() {
             client.sendToolResponse({
               functionResponses: toolCall.functionCalls.map((fc) => ({
                 id: fc.id,
-                name:fc.name,
+                name: fc.name,
                 response: { output: response },
               })),
             }),
@@ -91,7 +90,6 @@ function BankDetailsComponent() {
       typeof data === "string" &&
       tool === "render_altair"
     ) {
-      console.log("yes");
       vegaEmbed(embedRef.current, JSON.parse(data));
     }
     setData(null);
@@ -124,20 +122,15 @@ function BankDetailsComponent() {
           <button type="submit">Fetch Details</button>
         </form>
       );
-
-    // else return (
-    //   <div >
-    //     <Header/>
-    //     <NavButtons/>
-    //   </div>
-    // );
+    else return null;
   };
+  
 
-  const render = displayData();
+  //console.log(data);
   return (
     <div>
       <div className="vega-embed" ref={embedRef} />
-      {render}
+      {displayData()}
     </div>
   );
 }

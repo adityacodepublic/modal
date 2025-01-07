@@ -25,11 +25,11 @@ export const fetchdebit = async (userid: number) => {
       );
       return response.data; // Return total spending for last month
     } else {
-      return("Error fetching spending data.");
+      return "Error fetching spending data.";
     }
   } catch (error) {
     console.error("Error fetching spending last month:", error);
-    return {error};
+    return { error };
   }
 };
 
@@ -53,11 +53,11 @@ export const fetchcredit = async (userid: number) => {
       );
       return response.data; // Return total spending for last month
     } else {
-      return("Error fetching spending data.");
+      return "Error fetching spending data.";
     }
   } catch (error) {
     console.error("Error fetching spending last month:", error);
-    return {error};
+    return { error };
   }
 };
 
@@ -76,11 +76,11 @@ export const fetchBankdetails = async (userid: number) => {
     if (response.status === 200) {
       return response.data; // User data
     } else {
-      return(`Error fetching user data: ${response.statusText}`);
+      return `Error fetching user data: ${response.statusText}`;
     }
   } catch (error) {
     console.error("Error fetching user data:", error);
-    return {error}; // Rethrow the error for further handling
+    return { error }; // Rethrow the error for further handling
   }
 };
 
@@ -99,11 +99,11 @@ export const getLastTransaction = async (userid: number) => {
     if (response.status === 200 && response.data.length > 0) {
       return response.data[0]; // Return the last transaction
     } else {
-      return("No transactions found.");
+      return "No transactions found.";
     }
   } catch (error) {
     console.error("Error fetching last transaction:", error);
-    return {error};
+    return { error };
   }
 };
 
@@ -125,14 +125,14 @@ export const fetchUserBalance = async (userid: number) => {
         const balance = response.data[0].balance; // Get the balance of the first account
         return balance; // Return the user's bank balance
       } else {
-        return("No account found for this user ID.");
+        return "No account found for this user ID.";
       }
     } else {
-      return("Error fetching user balance data.");
+      return "Error fetching user balance data.";
     }
   } catch (error) {
     console.error("Error fetching user balance:", error);
-    return {error}; // Rethrow the error for further handling
+    return { error }; // Rethrow the error for further handling
   }
 };
 
@@ -152,7 +152,7 @@ export async function fetchAvailableSchemes(balance: number) {
     if (response.status === 200 && response.data.length > 0) {
       return response.data.slice(3);
     } else {
-      return("No transactions found.");
+      return "No transactions found.";
     }
   } catch (error) {
     console.error("Error fetching available schemes:", error);
@@ -163,7 +163,7 @@ export async function fetchAvailableSchemes(balance: number) {
 export const fetchAvailableLoanSchemes = async (userBalance: number) => {
   try {
     if (userBalance <= 0) {
-      return("User balance must be greater than zero.");
+      return "User balance must be greater than zero.";
     }
 
     const response = await axios.get(
@@ -179,11 +179,11 @@ export const fetchAvailableLoanSchemes = async (userBalance: number) => {
     if (response.status === 200) {
       return response.data;
     } else {
-      return("Error fetching available loan schemes.");
+      return "Error fetching available loan schemes.";
     }
   } catch (error) {
     console.error("Error fetching available loan schemes:", error);
-    return {error};
+    return { error };
   }
 };
 
@@ -193,7 +193,7 @@ export const fetchAvailableLoanType = async (
 ) => {
   try {
     if (userBalance <= 0) {
-      return("User  balance must be greater than zero.");
+      return "User  balance must be greater than zero.";
     }
 
     const response = await axios.get(
@@ -209,15 +209,13 @@ export const fetchAvailableLoanType = async (
     if (response.status === 200) {
       return response.data;
     } else {
-      return("Error fetching available personal loans.");
+      return "Error fetching available personal loans.";
     }
   } catch (error) {
     console.error("Error fetching available personal loans:", error);
-    return {error};
+    return { error };
   }
 };
-
-
 
 interface AccountResponse {
   account_id: number;
@@ -226,27 +224,38 @@ interface AccountResponse {
   balance: number;
 }
 //comnbine perdorm transaction for p2p transfer
-async function performtransaction(user_id: number, amount: number, type: 'credit' | 'debit') {
+async function performtransaction(
+  userid: number,
+  amount: number,
+  type: "credit" | "debit"
+): Promise<
+  | {
+      error: string;
+    }
+  | AccountResponse
+> {
   try {
-    const response = await axios.get(`${SUPABASE_URL}/rest/v1/account?user_id=eq.${user_id}`, {
-      headers: {
-        apikey: SUPABASE_ANON_KEY,
-        "Accept-Profile": "public",
-      },
-    });
-
-    if (response.status in [200,201,202]) {
-      if (!response.data || response.data.length === 0) {
-        return { error: 'Account not found' };
+    console.log("performTransaction",userid);
+    const response = await axios.get(
+      `${SUPABASE_URL}/rest/v1/account?user_id=eq.${userid}`,
+      {
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          "Accept-Profile": "public",
+        },
       }
-
+    );
+    if ([200, 201, 202].includes(response.status)) {
+      if (!response.data || response.data.length === 0) {
+        return { error: "Account not found" };
+      }
+      //console.log(response);
       const account = response.data[0] as AccountResponse;
-      const newBalance = type === 'credit'
-        ? account.balance + amount
-        : account.balance - amount;
+      const newBalance =
+        type === "credit" ? account.balance + amount : account.balance - amount;
 
-      if (type === 'debit' && newBalance < 0) {
-        return { error: 'Insufficient funds' };
+      if (type === "debit" && newBalance < 0) {
+        return { error: "Insufficient funds" };
       }
 
       const updateResponse = await axios.put(
@@ -259,9 +268,9 @@ async function performtransaction(user_id: number, amount: number, type: 'credit
         },
         {
           headers: {
-            'apikey': SUPABASE_ANON_KEY,
-            'Content-Type': 'application/json',
-            'Content-Profile': 'public',
+            apikey: SUPABASE_ANON_KEY,
+            "Content-Type": "application/json",
+            "Content-Profile": "public",
           },
         }
       );
@@ -275,16 +284,30 @@ async function performtransaction(user_id: number, amount: number, type: 'credit
       return { error: `Error fetching user data: ${response.statusText}` };
     }
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
+    const errorMessage =
+      error instanceof Error ? error.message : "An unknown error occurred";
     return { error: errorMessage };
   }
 }
 
-export async function addTransaction(userid: number, amount: number, type: 'credit' | 'debit', description?: string) {
+export async function addTransaction(
+  userid: number,
+  amount: number,
+  type: "credit" | "debit",
+  description?: string
+): Promise<
+  | {
+      error: string;
+    }
+  | {
+      success: boolean;
+    }
+> {
   try {
+    console.log("addTransaction",userid);
     const account = await performtransaction(userid, amount, type);
-    if (!('account_id' in account)) {
-      return { error: account.error || 'Account not found' };
+    if ("error" in account) {
+      return { error:"Account not found" };
     }
 
     const wy = {
@@ -294,7 +317,7 @@ export async function addTransaction(userid: number, amount: number, type: 'cred
       description,
       user_id: userid,
     };
-    console.log({hi:wy});
+
     const response = await axios.post(
       `${SUPABASE_URL}/rest/v1/transaction`,
       {
@@ -306,39 +329,59 @@ export async function addTransaction(userid: number, amount: number, type: 'cred
       },
       {
         headers: {
-          'apikey': SUPABASE_ANON_KEY,
-          'Content-Profile': 'public',
+          apikey: SUPABASE_ANON_KEY,
+          "Content-Profile": "public",
         },
       }
     );
     if (response.status !== 201) {
-      return { error: 'Error adding transaction' };
-    }
-
-    else return { success: true };
+      return { error: "Error adding transaction" };
+    } else return { success: true };
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
+    const errorMessage =
+      error instanceof Error ? error.message : "An unknown error occurred";
     return { error: errorMessage };
   }
 }
 
-export async function p2ptransfer(sender: number, receiver: number, amount: number, description:string) {
-  const debitResponse = await addTransaction(sender, amount, 'debit', description);
-  if ('error' in debitResponse) {
+export async function p2ptransfer(
+  sender: number,
+  receiver: number,
+  amount: number,
+  description: string
+) {
+  console.log("p2p",sender,receiver)
+  const debitResponse = await addTransaction(
+    sender,
+    amount,
+    "debit",
+    description
+  );
+  if ("error" in debitResponse) {
     return debitResponse;
   }
 
-
-  const creditResponse = await addTransaction(receiver, amount, 'credit', description);
-  if ('error' in creditResponse) {
+  const creditResponse = await addTransaction(
+    receiver,
+    amount,
+    "credit",
+    description
+  );
+  if ("error" in creditResponse) {
     return creditResponse;
   }
 
   return { success: true };
 }
 
-
-export async function issuefianancial(userid: string, provider_name: string, type: string, amount: number, category: string, tenure: string) {
+export async function issuefianancial(
+  userid: string,
+  provider_name: string,
+  type: string,
+  amount: number,
+  category: string,
+  tenure: string
+) {
   try {
     const response = await axios.post(
       `${SUPABASE_URL}/rest/v1/issued_financials`,
@@ -348,64 +391,74 @@ export async function issuefianancial(userid: string, provider_name: string, typ
         type: type,
         amount: amount,
         category: category,
-        tenure: tenure
+        tenure: tenure,
       },
       {
         headers: {
-          'apikey': SUPABASE_ANON_KEY,
-          'Content-Profile': 'public',
-        }
+          apikey: SUPABASE_ANON_KEY,
+          "Content-Profile": "public",
+        },
       }
     );
     return response.status;
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
+    const errorMessage =
+      error instanceof Error ? error.message : "An unknown error occurred";
     return { error: errorMessage };
   }
-};
+}
 
 export const fetchIssuedLoanSchemes = async (userId: number): Promise<any> => {
   try {
-    const response = await axios.get(`${SUPABASE_URL}/rest/v1/issued_financials?user_id=eq.${userId}`, {
-      headers: {
-        'apikey': SUPABASE_ANON_KEY,
-        'Content-Profile': 'public',
-      },
-    });
+    const response = await axios.get(
+      `${SUPABASE_URL}/rest/v1/issued_financials?user_id=eq.${userId}`,
+      {
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          "Content-Profile": "public",
+        },
+      }
+    );
 
     if (response.status === 200) {
-      return response.data; 
+      return response.data;
     } else {
-      return("Error fetching issued loan and schemes data.");
+      return "Error fetching issued loan and schemes data.";
     }
   } catch (error: any) {
-    console.error('Error fetching financial records:', error.message || error);
-    return {error};
+    console.error("Error fetching financial records:", error.message || error);
+    return { error };
   }
 };
 
-export const addComplaint = async (userId: number, complaintText: string): Promise<any> => {
+export const addComplaint = async (
+  userId: number,
+  complaintText: string
+): Promise<any> => {
   try {
     const complaintData = {
       user_id: userId,
       complaints: complaintText,
     };
 
-    const response = await axios.post(`${SUPABASE_URL}/rest/v1/complaint`, complaintData, {
-      headers: {
-        'apikey': SUPABASE_ANON_KEY,
-        'Accept-Profile': 'public',
-      },
-    });
+    const response = await axios.post(
+      `${SUPABASE_URL}/rest/v1/complaint`,
+      complaintData,
+      {
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          "Accept-Profile": "public",
+        },
+      }
+    );
 
     if (response.status === 201) {
       return response.status;
     } else {
-      return {error:"error adding complaint"};
+      return { error: "error adding complaint" };
     }
   } catch (error) {
-    console.error('Error adding complaint:', error);
-    return {error:"error adding complaint"};  
+    console.error("Error adding complaint:", error);
+    return { error: "error adding complaint" };
   }
 };
-

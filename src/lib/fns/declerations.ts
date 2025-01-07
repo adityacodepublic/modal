@@ -51,8 +51,8 @@ export const functionsmap: Record<string, any> = {
   }) => {
     return addTransaction(args.userid, args.amount, args.type, args.description);
   },
-  transferToPerson: (args: { userid: number, reciever:number, amount:number, description:string }) => {
-    return p2ptransfer(args.userid, args.reciever, args.amount, args.description);
+  transferToPerson: (args: { userid: number, recieverid:number, amount:number, description:string }) => {
+    return p2ptransfer(args.userid, args.recieverid, args.amount, args.description);
   },
   issuedScheme: (args: {
     userid: string;
@@ -306,17 +306,17 @@ export const declaration: FunctionDeclaration[] = [
   {
     name: "transferToPerson",
     description:
-      "transfer money to a person people. This function allows the transfer mone from the user's account to the receiver’s account. The transaction is carried out by specifying the users account number, the receiver’s account number, and the amount to be transferred.",
+      "transfer money from person to person. This function allows the transfer mone from the user's account to the receiver’s account. The transaction is carried out by specifying the users id, the receivers id, and the amount to be transferred.",
     parameters: {
       type: SchemaType.OBJECT,
       properties: {
         userid: {
           type: SchemaType.NUMBER,
-          description: "The user's account number to fetch details and send money.",
+          description: "The user's user id to send money.",
         },
-        receiver: {
+        recieverid: {
           type: SchemaType.NUMBER,
-          description: "The reciever's account number to fetch details and transfer money.",
+          description: "The reciever's user id to recieve the transfered money.",
         },
         amount:{
           type: SchemaType.NUMBER,
@@ -327,7 +327,7 @@ export const declaration: FunctionDeclaration[] = [
           description: "Automatically generate a description of the money transfer process. eg. sender sent to reciever. dont ask description from user auto generate it."
         }
       },
-      required: ["userid","receiver","amount","description"],
+      required: ["userid","recieverid","amount","description"],
     },
   },
   {
