@@ -13,7 +13,7 @@ import {
   addComplaint,
   fetchIssuedLoanSchemes,
   p2ptransfer,
-} from "../../lib/fns/functions";
+} from "../../lib/toolcall/functions";
 
 export const functionsmap: Record<string, any> = {
   render_altair: (args: { json_graph: string }) => {

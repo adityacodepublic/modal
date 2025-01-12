@@ -4,12 +4,13 @@ import "./App.scss";
 import { LiveAPIProvider } from "./contexts/LiveAPIContext";
 import ControlTray from "./components/control-tray/ControlTray";
 import { BankDetails } from "./components/bank/Bank";
-import { addTransaction, fetchUserBalance, p2ptransfer } from "./lib/fns/functions";
 
+//import { addTransaction, fetchUserBalance, p2ptransfer } from "./lib/toolcall/functions";
 //console.log(await addTransaction(106, 500, "debit", "user 102 sent money to 106."));
 //console.log(await addTransaction(102, 500, "credit", "user 102 recieved money from 106."));
 //console.log(await p2ptransfer(106,102,500,"testing transfer"));
 //console.log(await fetchUserBalance(106))
+
 const API_KEY = process.env.REACT_APP_GEMINI_API_KEY as string;
 if (typeof API_KEY !== "string") {
   throw new Error("set REACT_APP_GEMINI_APIK_KEY in .env");

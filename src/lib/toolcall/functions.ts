@@ -1,9 +1,10 @@
 import axios from "axios";
 
-const SUPABASE_URL = "https://hvisuhdcecrnkvvyyukf.supabase.co";
-const SUPABASE_ANON_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh2aXN1aGRjZWNybmt2dnl5dWtmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzQ0MzQyNTksImV4cCI6MjA1MDAxMDI1OX0.OwBD8xuk5xjPEOmaObWD6ENtHcEOCU29FlYluBL8Dfk";
-
+const SUPABASE_URL =  process.env.REACT_APP_HOST_URL as string;
+const SUPABASE_ANON_KEY =  process.env.REACT_APP_SUPABASE_ANON_KEY as string;
+if (typeof SUPABASE_URL !== "string" || typeof SUPABASE_ANON_KEY !== "string") {
+  throw new Error("set SUPABASE_API_KEY in .env");
+}
 // Spending
 export const fetchdebit = async (userid: number) => {
   try {
@@ -23,7 +24,7 @@ export const fetchdebit = async (userid: number) => {
           total + transaction.amount,
         0
       );
-      return response.data; // Return total spending for last month
+      return {totalSpent: totalSpent, spending:response.data}; // Return total spending for last month
     } else {
       return "Error fetching spending data.";
     }
@@ -46,12 +47,12 @@ export const fetchcredit = async (userid: number) => {
     );
 
     if (response.status === 200) {
-      const totalSpent = response.data.reduce(
+      const totalCredited = response.data.reduce(
         (total: number, transaction: { amount: number }) =>
           total + transaction.amount,
         0
       );
-      return response.data; // Return total spending for last month
+      return {totalCredited: totalCredited, recievedCredit:response.data}; // Return total spending for last month
     } else {
       return "Error fetching spending data.";
     }
@@ -309,14 +310,6 @@ export async function addTransaction(
     if ("error" in account) {
       return { error:"Account not found" };
     }
-
-    const wy = {
-      account_id: account.account_id,
-      amount,
-      transaction_type: type,
-      description,
-      user_id: userid,
-    };
 
     const response = await axios.post(
       `${SUPABASE_URL}/rest/v1/transaction`,
