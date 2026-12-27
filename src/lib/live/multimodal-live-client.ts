@@ -124,7 +124,7 @@ export class GenAILiveClient extends EventEmitter<LiveClientEventTypes> {
     return new GoogleGenAI({
       ...baseOptions,
       apiKey,
-      apiVersion: baseOptions.apiVersion ?? "v1alpha",
+      apiVersion: baseOptions.apiVersion ?? "v1beta",
     });
   }
 
@@ -708,19 +708,9 @@ export class GenAILiveClient extends EventEmitter<LiveClientEventTypes> {
       console.warn("[LiveAPI] Cannot send context update: session not connected");
       return false;
     }
-    const sessionWithUpdate = this.session as Session & {
-      sendContextUpdate?: (params: LiveClientContextUpdate) => void;
-    };
-    if (typeof sessionWithUpdate.sendContextUpdate === "function") {
-      sessionWithUpdate.sendContextUpdate(contextUpdate);
-      this.log("client.contextUpdate", contextUpdate as unknown as StreamingLog["message"]);
-      return true;
-    } else {
-      console.warn(
-        "[LiveAPI] session.sendContextUpdate is not supported by current SDK session",
-      );
-      return false;
-    }
+    this.session.sendContextUpdate(contextUpdate);
+    this.log("client.contextUpdate", contextUpdate as unknown as StreamingLog["message"]);
+    return true;
   }
 
   /**

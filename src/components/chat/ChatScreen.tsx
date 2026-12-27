@@ -3,6 +3,8 @@ import {
   type LiveServerContent,
   type LiveServerToolCall,
   Modality,
+  ThinkingLevel,
+  TurnCoverage,
 } from "@google/genai";
 import { useEffect, useMemo, useRef } from "react";
 import { useLiveAPIContext } from "@/contexts/LiveAPIContext";
@@ -10,6 +12,7 @@ import { useChatStore } from "@/lib/chat/store";
 import type { ChatMessage } from "@/lib/chat/store";
 import type { ParsedRenderSpec } from "@/lib/json-render/chat-renderer";
 import { ChatSpecRenderer } from "@/lib/json-render/chat-runtime-renderer";
+import { DEFAULT_LIVE_MODEL } from "@/lib/live/models";
 import {
   getFunctionDeclarations,
   getFunctionMap,
@@ -19,7 +22,7 @@ import { AltairChart } from "./AltairChart";
 import { ChatRenderErrorBoundary } from "./ChatRenderErrorBoundary";
 import { AttachmentProgressCircle } from "./AttachmentProgressCircle";
 
-const MODEL_NAME = "models/gemini-3.8-live";
+const MODEL_NAME = DEFAULT_LIVE_MODEL;
 
 function extractText(content: LiveServerContent): string {
   const parts = content.modelTurn?.parts ?? [];
@@ -265,6 +268,16 @@ export function ChatScreen({
     setModel(MODEL_NAME);
     setConfig({
       responseModalities: [Modality.AUDIO],
+      thinkingConfig: {
+        thinkingLevel: ThinkingLevel.MINIMAL,
+      },
+      proactivity: {
+        proactiveAudio: true,
+        proactiveVideo: true,
+      },
+      realtimeInputConfig: {
+        turnCoverage: TurnCoverage.TURN_INCLUDES_AUDIO_ACTIVITY_AND_ALL_VIDEO,
+      },
       speechConfig: {
         voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } },
       },

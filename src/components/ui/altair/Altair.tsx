@@ -1,11 +1,12 @@
 import vegaEmbed from "vega-embed";
 import { useEffect, useRef, useState, memo } from "react";
 import { useLiveAPIContext } from "@/contexts/LiveAPIContext";
+import { DEFAULT_LIVE_MODEL } from "@/lib/live/models";
 import {
   FunctionDeclaration,
   LiveServerToolCall,
   Modality,
-  Type,
+  ThinkingLevel, Type,
 } from "@google/genai";
 
 const declaration: FunctionDeclaration = {
@@ -29,10 +30,10 @@ function AltairComponent() {
   const { client, setConfig, setModel } = useLiveAPIContext();
 
   useEffect(() => {
-    setModel("models/gemini-3.1-flash-live-preview");
+    setModel(DEFAULT_LIVE_MODEL);
 
     setConfig({
-      responseModalities: [Modality.AUDIO],
+      responseModalities: [Modality.AUDIO], thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
       speechConfig: {
         voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } },
       },
@@ -48,7 +49,7 @@ function AltairComponent() {
         { functionDeclarations: [declaration] },
       ],
     });
-  }, [setConfig]);
+  }, [setConfig, setModel]);
 
   useEffect(() => {
     const onToolCall = (toolCall: LiveServerToolCall) => {

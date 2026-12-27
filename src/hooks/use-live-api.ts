@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GenAILiveClient } from "@/lib/live/multimodal-live-client";
+import { DEFAULT_LIVE_MODEL } from "@/lib/live/models";
 import { LiveClientOptions } from "@/lib/live/types";
 import { AudioStreamer } from "@/lib/live/audio-streamer";
 import { audioContext } from "@/lib/live/chat-utils";
@@ -34,9 +35,7 @@ export function useLiveAPI(options: LiveClientOptions): UseLiveAPIResults {
   const lastOutputVolumeRef = useRef(0);
   const lastOutputVolumeUIUpdateRef = useRef(0);
 
-  const [model, setModel] = useState<string>(
-    "models/gemini-3.8-live",
-  );
+  const [model, setModel] = useState<string>(DEFAULT_LIVE_MODEL);
   const [config, setConfig] = useState<LiveConnectConfig>({});
   const [connected, setConnected] = useState(false);
   const [canResume, setCanResume] = useState(false);

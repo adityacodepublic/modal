@@ -1,9 +1,10 @@
 "use client";
 import vegaEmbed from "vega-embed";
 import { useEffect, useMemo, useRef, useState, memo } from "react";
-import { LiveServerToolCall, Modality } from "@google/genai";
+import { LiveServerToolCall, Modality, ThinkingLevel } from "@google/genai";
 
 import { useLiveAPIContext } from "@/contexts/LiveAPIContext";
+import { DEFAULT_LIVE_MODEL } from "@/lib/live/models";
 import {
   getFunctionDeclarations,
   getFunctionMap,
@@ -39,10 +40,13 @@ function BankDetailsComponent() {
   const { client, setConfig, setModel } = useLiveAPIContext();
 
   useEffect(() => {
-    setModel("models/gemini-3.1-flash-live-preview");
+    setModel(DEFAULT_LIVE_MODEL);
     // mcpclient.connect(serverParams);
     setConfig({
       responseModalities: [Modality.AUDIO],
+      thinkingConfig: {
+        thinkingLevel: ThinkingLevel.MINIMAL,
+      },
       speechConfig: {
         voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } },
       },

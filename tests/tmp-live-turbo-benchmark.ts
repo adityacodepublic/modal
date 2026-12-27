@@ -6,7 +6,7 @@ if (!API_KEY) {
   throw new Error("Set VITE_GEMINI_API_KEY or GEMINI_API_KEY");
 }
 
-const MODEL = "models/gemini-3.8-live";
+const MODEL = "models/gemini-4-live";
 const FRAME_PATH = process.argv[2] || "public/logo192.png";
 const REPEATS = Number(process.argv[3] || "3");
 

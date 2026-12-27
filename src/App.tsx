@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { LiveAPIProvider } from "./contexts/LiveAPIContext";
 import ControlTray from "./components/control-tray/ControlTray";
+import { DEFAULT_LIVE_MODEL } from "./lib/live/models";
 import { LiveClientOptions } from "./lib/live/types";
 import { ChatScreen } from "./components/chat/ChatScreen";
 import { MarkdownBoardPanel } from "./components/chat/MarkdownBoardPanel";
@@ -18,7 +19,7 @@ const TOKEN_BYPASS_KEY = import.meta.env.VITE_GEMINI_TOKEN_BYPASS_KEY as
   | undefined;
 
 const apiOptions: LiveClientOptions = {
-  apiVersion: "v1alpha",
+  apiVersion: "v1beta",
   getEphemeralToken: async () => {
     const response = await fetch(TOKEN_SERVER_URL, {
       method: "POST",
@@ -27,7 +28,7 @@ const apiOptions: LiveClientOptions = {
         ...(TOKEN_BYPASS_KEY ? { "x-live-token-key": TOKEN_BYPASS_KEY } : {}),
       },
       body: JSON.stringify({
-        model: "gemini-3.8-live",
+        model: DEFAULT_LIVE_MODEL,
       }),
     });
 

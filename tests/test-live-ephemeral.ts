@@ -1,4 +1,4 @@
-import { GoogleGenAI, Modality } from "@google/genai";
+import { GoogleGenAI, Modality, ThinkingLevel } from "@google/genai";
 
 const TOKEN_ENDPOINT =
   process.env.VITE_GEMINI_TOKEN_SERVER_URL ??
@@ -6,7 +6,7 @@ const TOKEN_ENDPOINT =
 const ALLOWED_ORIGIN =
   process.env.TOKEN_REQUEST_ORIGIN ?? "https://modal2-pi.vercel.app";
 const TOKEN_BYPASS_KEY = process.env.VITE_GEMINI_TOKEN_BYPASS_KEY;
-const MODEL = "gemini-3.8-live";
+const MODEL = "gemini-4-live";
 
 async function getEphemeralToken() {
   const response = await fetch(TOKEN_ENDPOINT, {
@@ -42,11 +42,12 @@ async function main() {
   let setupComplete1 = false;
   let resumableHandle: string | null = null;
 
-  const ai1 = new GoogleGenAI({ apiKey: token1, apiVersion: "v1alpha" });
+  const ai1 = new GoogleGenAI({ apiKey: token1, apiVersion: "v1beta" });
   const session1 = await ai1.live.connect({
     model: MODEL,
     config: {
       responseModalities: [Modality.AUDIO],
+      thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
       sessionResumption: {},
     },
     callbacks: {
@@ -103,11 +104,12 @@ async function main() {
 
   let setupComplete2 = false;
 
-  const ai2 = new GoogleGenAI({ apiKey: token2, apiVersion: "v1alpha" });
+  const ai2 = new GoogleGenAI({ apiKey: token2, apiVersion: "v1beta" });
   const session2 = await ai2.live.connect({
     model: MODEL,
     config: {
       responseModalities: [Modality.AUDIO],
+      thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
       sessionResumption: {
         handle: resumableHandle,
       },
