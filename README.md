@@ -2,7 +2,7 @@
 
 Real-time voice, webcam, and screen-sharing assistant built on the Gemini Multimodal Live API (`gemini-3.8-live` via `@google/genai`). Streams bidirectional audio and video, renders live Vega-Lite charts and `@json-render` UI components, provides an editable Markdown board with `.docx` export, and lets the model inspect and drive opt-in DOM controls through structured `uiDiff` tool calls.
 
-![Multimodal Live Assistant screenshot](https://github.com/user-attachments/assets/0b18134d-61c7-46fc-99f4-e97d9b4af434)
+![Multimodal Live Assistant — live session with Altair chart](docs/images/hero.png)
 
 ## What it does
 
@@ -11,6 +11,14 @@ Real-time voice, webcam, and screen-sharing assistant built on the Gemini Multim
 - **Editable Markdown board:** Side-panel board with live editing, KaTeX math, syntax highlighting, and `.docx` export (`@m2d/remark-docx`).
 - **Opt-in Agent UI control:** `list_agent_ui` and `interact_agent_ui` let the model click, type into, or send keys to elements annotated with `data-agent-component` and return a structured `uiDiff` (see [src/lib/toolcall/agent-ui/README.md](src/lib/toolcall/agent-ui/README.md)).
 - **Live controls & debugging:** Opt-in live transcription toggle, tool-call log visibility toggle, and a banking demo tool suite (`src/lib/toolcall/banking/`).
+
+## Markdown board
+
+Editable card board with rendered Markdown tables, KaTeX formulas, task lists, and one-click `.docx` export.
+
+![Editable Markdown Card Board](docs/images/markdown-board.png)
+
+![Open card modal with Markdown table, KaTeX, and .docx export](docs/images/board-card.png)
 
 ## Quick start
 
