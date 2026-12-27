@@ -281,12 +281,14 @@ export function ChatScreen({
       speechConfig: {
         voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } },
       },
-      ...(enableTranscription
-        ? {
-            inputAudioTranscription: {},
-            outputAudioTranscription: {},
-          }
-        : {}),
+      // gemini-4-live sends inputTranscription and outputTranscription automatically
+      // without these fields; kept commented out unless needed for interim transcripts.
+      // ...(enableTranscription
+      //   ? {
+      //       inputAudioTranscription: {},
+      //       outputAudioTranscription: {},
+      //     }
+      //   : {}),
       systemInstruction: {
         parts: [
           {
@@ -303,25 +305,12 @@ You are a voice-first document and financial assistant.
       },
       tools: [{ functionDeclarations }],
     });
-  }, [bankingEnabled, enableTranscription, functionDeclarations, setConfig, setModel]);
+  }, [bankingEnabled, functionDeclarations, setConfig, setModel]);
 
-  const previousEnableTranscriptionRef = useRef(enableTranscription);
+  const enableTranscriptionRef = useRef(enableTranscription);
   useEffect(() => {
-    if (previousEnableTranscriptionRef.current === enableTranscription) {
-      return;
-    }
-    previousEnableTranscriptionRef.current = enableTranscription;
-    if (connected) {
-      void (async () => {
-        try {
-          await disconnect();
-          await connect();
-        } catch (error) {
-          console.warn("[TranscriptionToggle] Reconnect failed:", error);
-        }
-      })();
-    }
-  }, [enableTranscription, connected, connect, disconnect]);
+    enableTranscriptionRef.current = enableTranscription;
+  }, [enableTranscription]);
 
   useEffect(() => {
     if (!hasMountedRef.current) {
@@ -424,6 +413,9 @@ You are a voice-first document and financial assistant.
       text: string;
       isFinal: boolean;
     }) => {
+      if (!enableTranscriptionRef.current) {
+        return;
+      }
       if (text.trim()) {
         console.log("[LiveAPI][inputTranscription]", { text, isFinal });
         addUserTranscription(text, isFinal);
@@ -431,6 +423,9 @@ You are a voice-first document and financial assistant.
     };
 
     const onOutputTranscription = ({ text }: { text: string }) => {
+      if (!enableTranscriptionRef.current) {
+        return;
+      }
       if (text.trim()) {
         console.log("[LiveAPI][outputTranscription]", { text });
         addAssistantTextChunk(text);
