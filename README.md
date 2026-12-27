@@ -39,15 +39,3 @@ pnpm build     # Production bundle (Vite)
 pnpm preview   # Preview production build locally
 pnpm lint      # Run ESLint
 ```
-
-## Files that matter
-
-- [src/App.tsx](src/App.tsx) — Ephemeral token setup (`gemini-3.8-live`), camera preview overlay, and top-level layout.
-- [src/lib/live/multimodal-live-client.ts](src/lib/live/multimodal-live-client.ts) — WebSocket/Live API client, audio recorder/streamer, and attachment streaming.
-- [src/components/chat/ChatScreen.tsx](src/components/chat/ChatScreen.tsx) & [MarkdownBoardPanel.tsx](src/components/chat/MarkdownBoardPanel.tsx) — Main conversation view, chart rendering, and editable Markdown board.
-- [src/lib/json-render/](src/lib/json-render) — Component catalog and runtime renderer for generative UI.
-- [src/lib/toolcall/](src/lib/toolcall) — Tool declarations and handlers for Agent UI (`agent-ui/`) and banking (`banking/`).
-
-## Tech stack
-
-React 19 · Vite 6 · TypeScript · Tailwind CSS v4 · `@google/genai` · `@json-render/*` · Zustand · Vega-Lite · KaTeX
