@@ -13,6 +13,7 @@ import type { ChatMessage } from "@/lib/chat/store";
 import type { ParsedRenderSpec } from "@/lib/json-render/chat-renderer";
 import { ChatSpecRenderer } from "@/lib/json-render/chat-runtime-renderer";
 import { DEFAULT_LIVE_MODEL } from "@/lib/live/models";
+import { useMcpStore } from "@/lib/mcp/store";
 import {
   getFunctionDeclarations,
   getFunctionMap,
@@ -63,11 +64,53 @@ const isSnapshotToolResult = (value: unknown): value is SnapshotToolResult => {
   );
 };
 
+type McpToolCallOutput = {
+  ok: boolean;
+  text: string;
+  images?: Array<{ mimeType: string; data: string }>;
+};
+
+const isMcpToolResult = (value: unknown): value is McpToolCallOutput => {
+  if (!isObject(value)) {
+    return false;
+  }
+  return (
+    typeof value.ok === "boolean" &&
+    typeof value.text === "string" &&
+    (value.images === undefined ||
+      (Array.isArray(value.images) &&
+        value.images.every(
+          (image) =>
+            isObject(image) &&
+            typeof image.mimeType === "string" &&
+            typeof image.data === "string",
+        )))
+  );
+};
+
 const buildToolResponse = (
   id: string | undefined,
   name: string | undefined,
   output: unknown,
 ): FunctionResponse => {
+  if (
+    name?.startsWith("mcp_") &&
+    isMcpToolResult(output) &&
+    output.images?.length
+  ) {
+    return {
+      id,
+      name,
+      response: { output: { ok: output.ok, text: output.text } },
+      parts: output.images.map((image) => ({
+        inlineData: {
+          mimeType: image.mimeType,
+          data: image.data,
+        },
+      })),
+    };
+  }
+
   if (name === "capture_snapshot" && isSnapshotToolResult(output)) {
     const metadata = {
       source: output.source,
@@ -111,6 +154,10 @@ const buildToolResponse = (
 };
 
 const getToolDisplayOutput = (name: string | undefined, output: unknown) => {
+  if (name?.startsWith("mcp_") && isMcpToolResult(output)) {
+    return { ok: output.ok, text: output.text };
+  }
+
   if (name === "capture_snapshot" && isSnapshotToolResult(output)) {
     return {
       source: output.source,
@@ -218,22 +265,38 @@ export function ChatScreen({
   const setApplyingBankingToggle = useToolAvailabilityStore(
     (state) => state.setApplyingBankingToggle,
   );
+  const mcpToolDeclarations = useMcpStore((state) => state.toolDeclarations);
+  const callMcpTool = useMcpStore((state) => state.callTool);
+  const mcpToolCount = mcpToolDeclarations.length;
   const functionDeclarations = useMemo(
-    () => getFunctionDeclarations({ bankingEnabled }),
-    [bankingEnabled],
+    () =>
+      getFunctionDeclarations({
+        bankingEnabled,
+        mcpTools: mcpToolDeclarations,
+      }),
+    [bankingEnabled, mcpToolDeclarations],
   );
   const functionMap = useMemo(
-    () => getFunctionMap({ bankingEnabled }),
-    [bankingEnabled],
+    () =>
+      getFunctionMap({
+        bankingEnabled,
+        mcpTools: mcpToolDeclarations,
+        callMcpTool,
+      }),
+    [bankingEnabled, callMcpTool, mcpToolDeclarations],
   );
-  const previousBankingEnabledRef = useRef(bankingEnabled);
-  const hasMountedRef = useRef(false);
-  const reconnectTargetRef = useRef<boolean | null>(null);
-  const reconnectInFlightRef = useRef(false);
   const activeDeclarationNames = useMemo(
     () => getDeclarationNames(functionDeclarations),
     [functionDeclarations],
   );
+  const toolSignature = useMemo(
+    () => `${bankingEnabled ? "bank" : "nobank"}:${activeDeclarationNames.join(",")}`,
+    [activeDeclarationNames, bankingEnabled],
+  );
+  const previousToolSignatureRef = useRef(toolSignature);
+  const hasMountedRef = useRef(false);
+  const reconnectTargetRef = useRef<string | null>(null);
+  const reconnectInFlightRef = useRef(false);
   const configuredDeclarationNames = useMemo(() => {
     const currentDeclarations =
       ((config.tools ?? []) as ToolWithFunctionDeclarations[]).find((tool) =>
@@ -263,6 +326,7 @@ export function ChatScreen({
         (item) => item.name === "render_ui",
       ),
       bankingEnabled,
+      mcpToolCount,
     });
 
     setModel(MODEL_NAME);
@@ -299,13 +363,20 @@ You are a voice-first document and financial assistant.
 - Keep answers concise and accurate.
 - Do not hallucinate. Ask follow-up questions when needed.
 - Use render_altair for Vega/Altair chart payloads only.
+${mcpToolCount > 0 ? `- ${mcpToolCount} MCP tool(s) are available with the mcp_ prefix. Use them when they fit the user's request.` : ""}
 `,
           },
         ],
       },
       tools: [{ functionDeclarations }],
     });
-  }, [bankingEnabled, functionDeclarations, setConfig, setModel]);
+  }, [
+    bankingEnabled,
+    functionDeclarations,
+    mcpToolCount,
+    setConfig,
+    setModel,
+  ]);
 
   const enableTranscriptionRef = useRef(enableTranscription);
   useEffect(() => {
@@ -315,29 +386,29 @@ You are a voice-first document and financial assistant.
   useEffect(() => {
     if (!hasMountedRef.current) {
       hasMountedRef.current = true;
-      previousBankingEnabledRef.current = bankingEnabled;
+      previousToolSignatureRef.current = toolSignature;
       return;
     }
 
-    if (previousBankingEnabledRef.current === bankingEnabled) {
+    if (previousToolSignatureRef.current === toolSignature) {
       return;
     }
 
-    previousBankingEnabledRef.current = bankingEnabled;
+    previousToolSignatureRef.current = toolSignature;
 
     if (!connected) {
       reconnectTargetRef.current = null;
       setApplyingBankingToggle(false);
       return;
     }
-    reconnectTargetRef.current = bankingEnabled;
+    reconnectTargetRef.current = toolSignature;
     setApplyingBankingToggle(true);
-  }, [bankingEnabled, connected, setApplyingBankingToggle]);
+  }, [connected, setApplyingBankingToggle, toolSignature]);
 
   useEffect(() => {
     if (
       reconnectInFlightRef.current ||
-      reconnectTargetRef.current !== bankingEnabled ||
+      reconnectTargetRef.current !== toolSignature ||
       !configMatchesCurrentDeclarations
     ) {
       return;
@@ -354,7 +425,7 @@ You are a voice-first document and financial assistant.
           });
           if (updated) {
             console.log(
-              "[ToolConfig][banking-toggle] updated tools dynamically via sendContextUpdate",
+              "[ToolConfig][tool-sync] updated tools dynamically via sendContextUpdate",
             );
             return;
           }
@@ -365,7 +436,7 @@ You are a voice-first document and financial assistant.
         }
         await connect();
       } catch (error) {
-        console.error("[ToolConfig][banking-toggle.sync] failed", error);
+        console.error("[ToolConfig][tool-sync] failed", error);
       } finally {
         reconnectInFlightRef.current = false;
         reconnectTargetRef.current = null;
@@ -381,7 +452,6 @@ You are a voice-first document and financial assistant.
       cancelled = true;
     };
   }, [
-    bankingEnabled,
     client,
     configMatchesCurrentDeclarations,
     connect,
@@ -389,6 +459,7 @@ You are a voice-first document and financial assistant.
     disconnect,
     functionDeclarations,
     setApplyingBankingToggle,
+    toolSignature,
   ]);
 
   useEffect(() => {

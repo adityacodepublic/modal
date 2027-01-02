@@ -4,7 +4,7 @@ import {
   motion,
   useReducedMotion,
 } from "framer-motion";
-import { Download, Trash2 } from "lucide-react";
+import { Download, Plug, Trash2 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import rehypeHighlight from "rehype-highlight";
 import rehypeKatex from "rehype-katex";
@@ -24,6 +24,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useToolAvailabilityStore } from "@/lib/toolcall/tool-availability";
+import { useMcpStore } from "@/lib/mcp/store";
+import { McpModal } from "@/components/mcp/McpModal";
 import { EditableMarkdownContent } from "./EditableMarkdownContent";
 
 const toAgentComponentSlug = (value: string) => {
@@ -69,6 +71,22 @@ export function MarkdownBoardPanel({
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
   const [isExportingWord, setIsExportingWord] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [isMcpModalOpen, setIsMcpModalOpen] = useState(false);
+  const mcpServers = useMcpStore((state) => state.servers);
+  const mcpRuntime = useMcpStore((state) => state.runtime);
+  const mcpToolDeclarations = useMcpStore((state) => state.toolDeclarations);
+  const mcpConnectedCount = useMemo(
+    () =>
+      mcpServers.filter(
+        (server) => mcpRuntime[server.id]?.status === "connected",
+      ).length,
+    [mcpRuntime, mcpServers],
+  );
+  const mcpToolCount = mcpToolDeclarations.length;
+  const mcpButtonLabel =
+    mcpServers.length === 0
+      ? "MCP Servers"
+      : `MCP Servers · ${mcpConnectedCount} connected · ${mcpToolCount} tool${mcpToolCount === 1 ? "" : "s"}`;
   const bankingEnabled = useToolAvailabilityStore(
     (state) => state.bankingEnabled,
   );
@@ -187,7 +205,35 @@ export function MarkdownBoardPanel({
           <div>
             <h2 className="text-2xl font-semibold text-zinc-900">Card Board</h2>
           </div>
-          <div className="flex items-center justify-end">
+          <div className="flex items-center justify-end gap-2">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={mcpButtonLabel}
+                  aria-haspopup="dialog"
+                  data-agent-component="mcpServers_open"
+                  data-agent-actions="click"
+                  data-agent-desc-click="Open the MCP servers configuration modal."
+                  onClick={() => setIsMcpModalOpen(true)}
+                  className={
+                    mcpConnectedCount > 0
+                      ? "relative inline-flex size-11 items-center justify-center rounded-full border border-zinc-800 bg-zinc-900 text-white shadow-sm transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400"
+                      : "relative inline-flex size-11 items-center justify-center rounded-full border border-zinc-200 bg-white/90 text-zinc-500 shadow-sm transition hover:border-zinc-300 hover:bg-white hover:text-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-300"
+                  }
+                >
+                  <Plug className="size-5" />
+                  {mcpToolCount > 0 ? (
+                    <span className="absolute -right-1 -top-1 inline-flex min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-[10px] font-semibold leading-4 text-white shadow">
+                      {mcpToolCount > 99 ? "99+" : mcpToolCount}
+                    </span>
+                  ) : null}
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" sideOffset={8}>
+                {mcpButtonLabel}
+              </TooltipContent>
+            </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
@@ -482,6 +528,7 @@ export function MarkdownBoardPanel({
           </AnimatePresence>
         </LayoutGroup>
       </div>
+      <McpModal open={isMcpModalOpen} onOpenChange={setIsMcpModalOpen} />
     </motion.section>
   );
 }

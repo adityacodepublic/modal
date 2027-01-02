@@ -6,6 +6,7 @@ import { LiveAPIProvider } from "./contexts/LiveAPIContext";
 import ControlTray from "./components/control-tray/ControlTray";
 import { DEFAULT_LIVE_MODEL } from "./lib/live/models";
 import { LiveClientOptions } from "./lib/live/types";
+import { useMcpStore } from "./lib/mcp/store";
 import { ChatScreen } from "./components/chat/ChatScreen";
 import { MarkdownBoardPanel } from "./components/chat/MarkdownBoardPanel";
 import { ToolCallToggleButton } from "./components/chat/ToolCallToggleButton";
@@ -146,6 +147,10 @@ function App() {
   });
   const horizontalPaneRef = useRef<HTMLDivElement>(null);
   const snapshotGlowTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    void useMcpStore.getState().initialize();
+  }, []);
 
   useEffect(() => {
     const container = horizontalPaneRef.current;

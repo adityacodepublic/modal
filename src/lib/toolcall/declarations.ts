@@ -13,6 +13,8 @@ import {
 } from "@/lib/json-render/chat-catalog";
 import { parseRenderSpec } from "@/lib/json-render/chat-renderer";
 import { useChatStore } from "@/lib/chat/store";
+import { mcpToolsToGeminiDeclarations } from "@/lib/mcp/declarations";
+import type { McpToolDeclaration } from "@/lib/mcp/types";
 import { invokeSnapshotHandler } from "@/lib/toolcall/snapshot-runtime";
 
 const RENDER_UI_COMPONENTS_DOC =
@@ -38,6 +40,11 @@ const RENDER_UI_DOC = [
 
 export type ToolAvailabilityOptions = {
   bankingEnabled?: boolean;
+  mcpTools?: McpToolDeclaration[];
+  callMcpTool?: (
+    name: string,
+    args: Record<string, unknown>,
+  ) => Promise<unknown>;
 };
 
 function parseRenderUiInput(specJson: string): unknown {
@@ -297,11 +304,24 @@ const devOnlyDeclarations: FunctionDeclaration[] = import.meta.env.DEV
 export function getFunctionMap(
   options: ToolAvailabilityOptions = {},
 ): Record<string, (...args: never[]) => unknown> {
+  const mcpFunctionsMap: Record<string, (...args: never[]) => unknown> = {};
+  const callMcpTool = options.callMcpTool;
+  if (callMcpTool) {
+    for (const tool of options.mcpTools ?? []) {
+      const toolName = tool.name;
+      mcpFunctionsMap[toolName] = ((args: Record<string, unknown> | undefined) =>
+        callMcpTool(toolName, args ?? {})) as unknown as (
+        ...args: never[]
+      ) => unknown;
+    }
+  }
+
   return {
     ...coreFunctionsMap,
     ...agentUiFunctionsMap,
     ...devOnlyFunctionsMap,
     ...(options.bankingEnabled ? bankingFunctionsMap : {}),
+    ...mcpFunctionsMap,
   };
 }
 
@@ -313,5 +333,6 @@ export function getFunctionDeclarations(
     ...agentUiDeclarations,
     ...devOnlyDeclarations,
     ...(options.bankingEnabled ? bankingDeclarations : []),
+    ...mcpToolsToGeminiDeclarations(options.mcpTools ?? []),
   ];
 }

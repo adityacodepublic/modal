@@ -11,6 +11,7 @@ Real-time voice, webcam, and screen-sharing assistant built on the Gemini Multim
 - **Editable Markdown board:** Side-panel board with live editing, KaTeX math, syntax highlighting, and `.docx` export (`@m2d/remark-docx`).
 - **Opt-in Agent UI control:** `list_agent_ui` and `interact_agent_ui` let the model click, type into, or send keys to elements annotated with `data-agent-component` and return a structured `uiDiff` (see [src/lib/toolcall/agent-ui/README.md](src/lib/toolcall/agent-ui/README.md)).
 - **Live controls & debugging:** Opt-in live transcription toggle, tool-call log visibility toggle, and a banking demo tool suite (`src/lib/toolcall/banking/`).
+- **MCP servers:** Connect remote MCP servers from the button beside the banking toggle on the Card Board. Configs (URL + headers) are encrypted locally in the browser, and discovered tools are exposed to the live session as `mcp_<server>_<tool>`.
 
 ## Markdown board
 
@@ -19,6 +20,14 @@ Editable card board with rendered Markdown tables, KaTeX formulas, task lists, a
 ![Editable Markdown Card Board](docs/images/markdown-board.png)
 
 ![Open card modal with Markdown table, KaTeX, and .docx export](docs/images/board-card.png)
+
+## MCP servers
+
+Open the plug button next to the banking toggle in the Card Board header to add, test, edit, enable/disable, or remove MCP servers.
+
+- **Transports:** Remote servers over Streamable HTTP, with automatic SSE fallback. Local stdio servers cannot be launched from a browser build. Remote servers must allow CORS from the app origin.
+- **Encrypted storage:** Server configs (including auth headers) are stored in `localStorage` as an AES-GCM-256 encrypted envelope (`modal-mcp-servers-v1`). The non-extractable encryption key is kept separately in IndexedDB (`modal-mcp-vault`).
+- **Live tools:** Connected servers' tools are added to the Gemini Live session as `mcp_<server>_<tool>` declarations and wired into the tool-call handler (`src/lib/mcp/`).
 
 ## Quick start
 
